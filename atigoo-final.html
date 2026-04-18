@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Atigoo — Premium World Airlines</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ===================== ROOT — PORTFOLIO COLORS ===================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --cream:#f5f0e8;
+  --cream2:#ede7d9;
+  --cream3:#e4ddd0;
+  --ink:#1a1714;
+  --ink2:#2e2a25;
+  --ink3:#3d3830;
+  --gold:#b8965a;
+  --gold2:#d4aa6e;
+  --gold3:#c9a45f;
+  --rust:#8b3a2f;
+  --rust2:#a8473a;
+  --sage:#4a5e4f;
+  --muted:#7a7368;
+  --muted2:#9a9088;
+  --border:rgba(26,23,20,0.11);
+  --border2:rgba(184,150,90,0.28);
+  --border3:rgba(139,58,47,0.2);
+  --shadow:rgba(26,23,20,0.08);
+  --white:#fdfbf7;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--cream);color:var(--ink);
+  font-family:'DM Sans',sans-serif;font-weight:300;
+  overflow-x:hidden;cursor:none;
+}
+
+/* ===================== NOISE TEXTURE ===================== */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9990;opacity:.4;
+}
+
+/* ===================== CURSOR ===================== */
+#cur{position:fixed;width:9px;height:9px;background:var(--ink);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);mix-blend-mode:multiply;}
+#cur-ring{position:fixed;width:34px;height:34px;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;mix-blend-mode:multiply;}
+body.hov #cur{transform:translate(-50%,-50%) scale(2.4);}
+body.hov #cur-ring{width:52px;height:52px;border-color:var(--rust);}
+
+/* ===================== PLANE CANVAS ===================== */
+#planeCanvas{position:fixed;inset:0;z-index:1;pointer-events:none;}
+
+/* ===================== NAV ===================== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 64px;transition:all .4s;
+}
+nav.sc{
+  background:rgba(245,240,232,0.93);
+  backdrop-filter:blur(16px);
+  padding:15px 64px;
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 20px var(--shadow);
+}
+.n-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1.75rem;font-weight:600;letter-spacing:3px;
+  color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px;
+}
+.n-logo-dot{width:9px;height:9px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px var(--gold2);animation:gp 2s ease-in-out infinite;}
+@keyframes gp{0%,100%{box-shadow:0 0 8px var(--gold2)}50%{box-shadow:0 0 24px var(--gold),0 0 40px var(--gold3)}}
+.n-links{display:flex;gap:34px;list-style:none;}
+.n-links a{font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;position:relative;}
+.n-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.n-links a:hover{color:var(--ink);}
+.n-links a:hover::after{transform:scaleX(1);}
+.n-right{display:flex;align-items:center;gap:12px;}
+.n-pts{font-size:.68rem;letter-spacing:1.5px;color:var(--gold);border:1px solid var(--border2);padding:8px 16px;cursor:none;transition:all .3s;}
+.n-pts:hover{background:var(--ink);color:var(--gold2);}
+.n-mybookings{font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;background:var(--ink);color:var(--cream);border:none;padding:10px 22px;font-family:'DM Sans',sans-serif;cursor:none;transition:all .3s;}
+.n-mybookings:hover{background:var(--gold);color:var(--ink);}
+.n-cta{background:var(--gold);color:var(--ink);border:none;padding:11px 28px;font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;cursor:none;text-decoration:none;transition:all .3s;box-shadow:0 4px 20px rgba(184,150,90,0.3);}
+.n-cta:hover{background:var(--ink);color:var(--gold2);}
+
+/* ===================== DEALS TICKER ===================== */
+.ticker-bar{background:var(--ink);padding:12px 0;overflow:hidden;position:relative;z-index:10;}
+.ticker-track{display:flex;gap:0;animation:tick 40s linear infinite;white-space:nowrap;}
+.tick-item{display:inline-flex;align-items:center;gap:10px;padding:0 36px;font-size:.7rem;letter-spacing:1.5px;color:rgba(245,240,232,0.8);}
+.tick-item strong{color:var(--gold2);font-weight:500;}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ===================== HERO ===================== */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  position:relative;z-index:10;padding:130px 40px 100px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(184,150,90,0.07) 0%,transparent 65%);
+}
+.h-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:8px 24px;border:1px solid var(--border2);
+  font-size:.64rem;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:34px;
+  animation:fu .9s ease both;
+}
+.h-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(4.5rem,11vw,10rem);
+  font-weight:300;line-height:.9;margin-bottom:14px;
+  animation:fu .9s .12s ease both;
+}
+.h-t1{display:block;color:var(--ink);letter-spacing:-2px;}
+.h-t2{display:block;font-style:italic;color:var(--gold);}
+.h-tag{
+  font-family:'Playfair Display',serif;font-style:italic;font-size:1.3rem;
+  color:var(--muted);letter-spacing:3px;margin-bottom:26px;
+  animation:fu .9s .22s ease both;
+}
+.h-desc{max-width:500px;font-size:.9rem;line-height:2.1;color:var(--muted);margin-bottom:52px;animation:fu .9s .32s ease both;}
+.h-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:72px;animation:fu .9s .46s ease both;}
+.btn-gold{background:var(--gold);color:var(--ink);border:none;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:.76rem;letter-spacing:2.5px;text-transform:uppercase;cursor:none;text-decoration:none;display:inline-block;box-shadow:0 6px 30px rgba(184,150,90,0.35);transition:all .3s;}
+.btn-gold:hover{background:var(--ink);color:var(--gold2);transform:translateY(-2px);box-shadow:0 10px 40px rgba(26,23,20,0.2);}
+.btn-ink{background:transparent;color:var(--ink);border:1px solid rgba(26,23,20,0.22);padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:.76rem;letter-spacing:2.5px;text-transform:uppercase;cursor:none;text-decoration:none;display:inline-block;transition:all .3s;}
+.btn-ink:hover{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.h-stats{display:flex;border:1px solid var(--border);background:rgba(245,240,232,0.6);backdrop-filter:blur(8px);animation:fu .9s .6s ease both;}
+.h-stat{padding:20px 42px;text-align:center;border-right:1px solid var(--border);}
+.h-stat:last-child{border-right:none;}
+.h-sn{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:600;color:var(--gold);display:block;}
+.h-sl{font-size:.62rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);}
+@keyframes fu{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===================== SECTIONS ===================== */
+.section{padding:108px 64px;position:relative;z-index:10;}
+.sec-alt{background:var(--cream2);}
+.sec-dark{background:var(--ink);}
+.sec-dark .s-ttl{color:var(--cream);}
+.sec-dark .s-eye{color:var(--gold2);}
+.s-eye{font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:13px;display:block;}
+.s-ttl{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4.5vw,3.7rem);font-weight:300;line-height:1.1;color:var(--ink);margin-bottom:13px;}
+.s-ttl em{font-style:italic;color:var(--gold);}
+.s-rule{width:46px;height:1.5px;background:var(--gold);margin-bottom:46px;}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease;}
+.reveal.vis{opacity:1;transform:translateY(0);}
+.r1{transition-delay:.12s;}.r2{transition-delay:.24s;}.r3{transition-delay:.36s;}.r4{transition-delay:.48s;}
+
+/* ===================== SEARCH ===================== */
+.srch-sec{position:relative;z-index:10;padding:0 64px 88px;}
+.srch-card{background:rgba(245,240,232,0.92);backdrop-filter:blur(24px);border:1px solid var(--border);padding:42px 50px;max-width:1160px;margin:0 auto;box-shadow:0 8px 40px var(--shadow);}
+.s-tabs{display:flex;gap:0;margin-bottom:32px;border-bottom:1px solid var(--border);}
+.s-tab{padding:12px 28px;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:none;border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif;transition:all .3s;margin-bottom:-1px;}
+.s-tab.active{color:var(--ink);border-bottom-color:var(--gold);}
+.s-tab:hover{color:var(--ink);}
+.s-grid{display:grid;grid-template-columns:1fr 1fr 130px 130px 1fr;gap:1px;background:var(--border);}
+.s-fld{background:var(--white);padding:18px 20px;}
+.s-lbl{font-size:.58rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.s-inp{width:100%;background:none;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);}
+.s-inp::placeholder{color:rgba(26,23,20,0.2);}
+.s-inp option{background:var(--cream);color:var(--ink);}
+.s-btn{background:var(--ink);color:var(--cream);border:none;padding:20px 0;width:100%;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;cursor:none;transition:all .3s;}
+.s-btn:hover{background:var(--gold);color:var(--ink);}
+#srchRes{display:none;margin-top:2px;}
+
+/* ===================== AI PLANNER ===================== */
+.ai-wrap{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);max-width:1100px;}
+.ai-left{background:var(--white);padding:50px 46px;}
+.ai-left p{font-size:.88rem;line-height:2;color:var(--muted);margin-bottom:26px;}
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px;}
+.ai-chip{font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--border2);color:var(--gold);padding:8px 14px;cursor:none;transition:all .3s;}
+.ai-chip:hover,.ai-chip.sel{background:var(--ink);border-color:var(--ink);color:var(--gold2);}
+.ai-inp-wrap{display:flex;gap:1px;background:var(--border);}
+.ai-inp{flex:1;background:var(--cream2);border:none;padding:15px 18px;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--ink);outline:none;}
+.ai-inp::placeholder{color:var(--muted2);}
+.ai-send{background:var(--ink);border:none;color:var(--gold2);padding:15px 22px;font-size:1.1rem;cursor:none;transition:all .3s;}
+.ai-send:hover{background:var(--gold);color:var(--ink);}
+.ai-right{background:var(--cream2);padding:50px 46px;display:flex;flex-direction:column;gap:0;overflow-y:auto;max-height:500px;}
+.ai-msg{padding:16px 0;border-bottom:1px solid var(--border);}
+.ai-msg:last-child{border-bottom:none;}
+.ai-role{font-size:.57rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:7px;}
+.ai-role.ai{color:var(--gold);}
+.ai-role.user{color:var(--muted);}
+.ai-text{font-size:.86rem;line-height:1.8;color:var(--ink2);}
+.ai-dots{display:inline-flex;gap:4px;align-items:center;padding:4px 0;}
+.ai-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:bounce 1.2s infinite;}
+.ai-dot:nth-child(2){animation-delay:.2s;}.ai-dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ===================== MY BOOKINGS ===================== */
+.mybookings-panel{
+  display:none;position:fixed;top:0;right:0;bottom:0;width:480px;
+  background:var(--white);z-index:800;
+  box-shadow:-8px 0 40px var(--shadow);
+  flex-direction:column;transform:translateX(100%);
+  transition:transform .4s cubic-bezier(.22,.61,.36,1);
+}
+.mybookings-panel.open{display:flex;transform:translateX(0);}
+.mb-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:28px 32px;border-bottom:1px solid var(--border);
+  background:var(--ink);flex-shrink:0;
+}
+.mb-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:400;color:var(--cream);}
+.mb-close{background:none;border:none;color:var(--muted2);font-size:1.5rem;cursor:none;transition:color .3s;}
+.mb-close:hover{color:var(--gold2);}
+.mb-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
+.mb-tab{flex:1;padding:14px;text-align:center;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:none;border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif;transition:all .3s;margin-bottom:-1px;}
+.mb-tab.active{color:var(--ink);border-bottom-color:var(--gold);}
+.mb-body{flex:1;overflow-y:auto;padding:24px 32px;}
+.mb-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:var(--muted);text-align:center;}
+.mb-empty-icon{font-size:3.5rem;opacity:.4;}
+.mb-booking-card{background:var(--cream2);border:1px solid var(--border);padding:22px 24px;margin-bottom:14px;cursor:none;transition:all .3s;position:relative;overflow:hidden;}
+.mb-booking-card::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
+.mb-booking-card:hover{box-shadow:0 4px 20px var(--shadow);}
+.mb-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.mb-route{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--ink);}
+.mb-status{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+.mb-status.confirmed{background:rgba(74,94,79,0.12);color:var(--sage);border:1px solid rgba(74,94,79,0.2);}
+.mb-status.upcoming{background:rgba(184,150,90,0.12);color:var(--gold);border:1px solid var(--border2);}
+.mb-status.completed{background:rgba(122,115,104,0.1);color:var(--muted);border:1px solid var(--border);}
+.mb-detail-row{display:flex;gap:20px;margin-bottom:8px;}
+.mb-detail{font-size:.74rem;color:var(--muted);}
+.mb-detail strong{color:var(--ink);font-weight:500;}
+.mb-ref{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-top:10px;}
+.mb-actions{display:flex;gap:8px;margin-top:14px;}
+.mb-act-btn{flex:1;padding:9px;font-family:'DM Sans',sans-serif;font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;cursor:none;transition:all .3s;border:none;}
+.mb-act-btn.primary{background:var(--ink);color:var(--cream);}
+.mb-act-btn.primary:hover{background:var(--gold);color:var(--ink);}
+.mb-act-btn.secondary{background:var(--cream3);color:var(--muted);border:1px solid var(--border);}
+.mb-act-btn.secondary:hover{background:var(--ink);color:var(--cream);}
+.mb-miles{background:var(--ink);color:var(--cream);padding:20px 24px;margin-top:8px;}
+.mb-miles-val{font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold2);display:block;}
+.mb-miles-lbl{font-size:.62rem;letter-spacing:2.5px;text-transform:uppercase;color:rgba(245,240,232,0.45);}
+.mb-overlay{display:none;position:fixed;inset:0;background:rgba(26,23,20,0.35);z-index:799;backdrop-filter:blur(3px);}
+.mb-overlay.show{display:block;}
+
+/* ===================== PRICE TRACKER ===================== */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.pc{background:var(--white);padding:34px 30px;position:relative;overflow:hidden;transition:box-shadow .3s;}
+.pc:hover{box-shadow:0 6px 30px var(--shadow);}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;}
+.pc-route{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--ink);}
+.pc-sub{font-size:.66rem;color:var(--muted);margin-top:3px;}
+.pc-trend{font-size:.64rem;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+.pc-trend.up{background:rgba(139,58,47,0.1);color:var(--rust2);border:1px solid var(--border3);}
+.pc-trend.dn{background:rgba(74,94,79,0.1);color:var(--sage);border:1px solid rgba(74,94,79,0.2);}
+.pc-trend.st{background:rgba(122,115,104,0.08);color:var(--muted);border:1px solid var(--border);}
+.pb-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.pb-lbl{font-size:.62rem;color:var(--muted);width:26px;letter-spacing:1px;}
+.pb-track{flex:1;height:3px;background:rgba(26,23,20,0.07);border-radius:2px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:2px;background:var(--gold);transition:width 1.2s ease;}
+.pb-val{font-size:.68rem;color:var(--ink);min-width:50px;text-align:right;}
+.pc-bot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.pc-price{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);}
+.pc-alert-btn{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--border2);color:var(--gold);padding:7px 14px;cursor:none;background:none;font-family:'DM Sans',sans-serif;transition:all .3s;}
+.pc-alert-btn:hover,.pc-alert-btn.set{background:var(--ink);border-color:var(--ink);color:var(--gold2);}
+
+/* ===================== SEAT MAP ===================== */
+.seat-wrap{display:grid;grid-template-columns:320px 1fr;gap:1px;background:var(--border);max-width:1100px;}
+.seat-info{background:var(--white);padding:42px 34px;}
+.sc-tabs{display:flex;gap:1px;background:var(--border);margin-bottom:26px;}
+.sc-tab{flex:1;padding:11px;text-align:center;font-size:.64rem;letter-spacing:1.5px;text-transform:uppercase;background:var(--cream2);color:var(--muted);cursor:none;border:none;font-family:'DM Sans',sans-serif;transition:all .3s;}
+.sc-tab.active{background:var(--ink);color:var(--gold2);}
+.seat-legend{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.sl-item{display:flex;align-items:center;gap:10px;font-size:.76rem;color:var(--muted);}
+.sl-box{width:18px;height:18px;border-radius:3px;}
+.seat-sel-info{background:var(--cream2);border:1px solid var(--border2);padding:16px 18px;margin-top:18px;display:none;}
+.seat-map-area{background:var(--cream2);padding:36px 28px;display:flex;flex-direction:column;align-items:center;}
+.plane-nose{width:56px;height:36px;background:var(--ink2);border-radius:50% 50% 0 0;margin-bottom:4px;display:flex;align-items:flex-start;justify-content:center;padding-top:7px;font-size:.55rem;color:var(--cream2);letter-spacing:1px;}
+.seat-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.row-num{font-size:.58rem;color:var(--muted);width:18px;text-align:right;}
+.aisle-gap{width:18px;}
+.seat{width:25px;height:25px;border-radius:3px;cursor:none;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:.56rem;font-weight:600;border:1px solid transparent;}
+.seat.avail{background:rgba(26,23,20,0.07);border-color:rgba(26,23,20,0.12);color:var(--muted);}
+.seat.avail:hover{background:rgba(184,150,90,0.2);border-color:var(--gold);color:var(--ink);}
+.seat.taken{background:rgba(26,23,20,0.03);border-color:rgba(26,23,20,0.06);color:rgba(26,23,20,0.15);cursor:not-allowed;}
+.seat.premium{background:rgba(184,150,90,0.12);border-color:var(--border2);color:var(--gold);}
+.seat.premium:hover{background:rgba(184,150,90,0.25);border-color:var(--gold);}
+.seat.selected{background:var(--gold) !important;border-color:var(--gold2) !important;color:var(--ink) !important;box-shadow:0 0 10px rgba(184,150,90,0.4);}
+.plane-tail{width:76px;height:26px;background:var(--ink2);margin-top:4px;border-radius:0 0 6px 6px;display:flex;align-items:center;justify-content:center;font-size:.52rem;color:var(--cream2);letter-spacing:1px;}
+
+/* ===================== WEATHER ===================== */
+.weather-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);}
+.w-card{background:var(--white);padding:30px 24px;text-align:center;transition:all .3s;cursor:none;}
+.w-card:hover{background:var(--cream2);box-shadow:0 4px 20px var(--shadow);}
+.w-city{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--ink);margin-bottom:3px;}
+.w-code{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.w-ico{font-size:2.5rem;margin:14px 0;}
+.w-temp{font-family:'Playfair Display',serif;font-size:2.3rem;color:var(--gold);}
+.w-cond{font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.w-dets{display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);}
+.wd-val{font-size:.8rem;color:var(--ink);display:block;}
+.wd-lbl{font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+
+/* ===================== CHECK-IN ===================== */
+.checkin-section{background:var(--ink);}
+.checkin-section .s-ttl{color:var(--cream);}
+.checkin-section .s-eye{color:var(--gold2);}
+.checkin-section .s-rule{background:var(--gold);}
+.ci-wrap{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:rgba(245,240,232,0.06);max-width:1100px;}
+.ci-left{background:rgba(26,23,20,0.8);padding:48px 44px;}
+.ci-left p{font-size:.86rem;line-height:2;color:rgba(245,240,232,0.6);margin-bottom:28px;}
+.ci-steps{display:flex;flex-direction:column;gap:0;}
+.ci-step{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid rgba(245,240,232,0.06);}
+.ci-step:last-child{border-bottom:none;}
+.ci-step-num{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold);font-style:italic;width:28px;flex-shrink:0;}
+.ci-step-title{font-size:.82rem;font-weight:500;color:var(--cream);margin-bottom:4px;}
+.ci-step-desc{font-size:.74rem;color:rgba(245,240,232,0.5);line-height:1.7;}
+.ci-right{background:rgba(26,23,20,0.95);padding:48px 44px;}
+.ci-fld{margin-bottom:18px;}
+.ci-lbl{display:block;font-size:.58rem;letter-spacing:2.5px;text-transform:uppercase;color:rgba(245,240,232,0.4);margin-bottom:8px;}
+.ci-inp{width:100%;background:rgba(245,240,232,0.05);border:1px solid rgba(245,240,232,0.1);padding:13px 16px;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--cream);outline:none;transition:border .3s;}
+.ci-inp:focus{border-color:var(--gold);}
+.ci-inp::placeholder{color:rgba(245,240,232,0.2);}
+.ci-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.ci-btn{width:100%;background:var(--gold);color:var(--ink);border:none;padding:15px;font-family:'DM Sans',sans-serif;font-size:.74rem;letter-spacing:2.5px;text-transform:uppercase;cursor:none;transition:all .3s;margin-top:8px;}
+.ci-btn:hover{background:var(--gold2);}
+
+/* ===================== FLIGHT STATUS TRACKER ===================== */
+.tracker-section{background:var(--cream2);}
+.tracker-wrap{max-width:800px;}
+.tracker-bar{display:flex;gap:1px;background:var(--border);margin-bottom:28px;}
+.tr-inp{flex:1;background:var(--white);border:none;padding:16px 20px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);outline:none;}
+.tr-inp::placeholder{color:var(--muted2);}
+.tr-btn{background:var(--ink);color:var(--cream);border:none;padding:16px 28px;font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;cursor:none;transition:all .3s;}
+.tr-btn:hover{background:var(--gold);color:var(--ink);}
+#trackerResult{display:none;}
+.track-card{background:var(--white);border:1px solid var(--border);padding:32px 36px;}
+.track-flight-name{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--ink);margin-bottom:6px;}
+.track-route{font-size:.88rem;color:var(--muted);margin-bottom:24px;}
+.track-progress{position:relative;margin:32px 0;}
+.track-line{height:2px;background:var(--border);position:relative;}
+.track-fill{height:100%;background:var(--gold);transition:width 1.5s ease;}
+.track-plane{position:absolute;top:50%;font-size:1.4rem;transform:translate(-50%,-50%);transition:left 1.5s ease;}
+.track-dots{display:flex;justify-content:space-between;margin-top:10px;}
+.track-dot-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.track-dot{width:10px;height:10px;border-radius:50%;background:var(--border);border:2px solid var(--cream3);}
+.track-dot.done{background:var(--gold);}
+.track-dot.active{background:var(--ink);border-color:var(--gold);}
+.track-dot-lbl{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.track-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:24px;}
+.ts-cell{background:var(--cream2);padding:18px 16px;text-align:center;}
+.ts-val{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--ink);display:block;margin-bottom:4px;}
+.ts-lbl{font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+
+/* ===================== LOYALTY ===================== */
+.loyalty-wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:1px;background:var(--border);}
+.ly-left{background:var(--gold);padding:58px 50px;display:flex;flex-direction:column;justify-content:center;}
+.ly-tier-lbl{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:rgba(26,23,20,0.55);margin-bottom:10px;}
+.ly-title{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:300;color:var(--ink);margin-bottom:12px;line-height:1.1;}
+.ly-desc{font-size:.84rem;line-height:1.9;color:rgba(26,23,20,0.65);margin-bottom:32px;}
+.ly-pts{font-family:'Playfair Display',serif;font-size:3.4rem;color:var(--ink);display:block;margin-bottom:4px;}
+.ly-pts-lbl{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:rgba(26,23,20,0.5);}
+.ly-bar-track{height:5px;background:rgba(26,23,20,0.15);border-radius:3px;margin:10px 0;}
+.ly-bar-fill{height:100%;background:var(--ink);border-radius:3px;width:0;transition:width 1.6s ease;}
+.ly-bar-lbrs{display:flex;justify-content:space-between;font-size:.6rem;color:rgba(26,23,20,0.5);letter-spacing:1px;}
+.ly-right{background:var(--white);padding:58px 50px;}
+.ly-tiers{display:flex;flex-direction:column;gap:1px;background:var(--border);margin-top:28px;}
+.ly-tr{background:var(--cream2);padding:22px 24px;display:flex;align-items:center;gap:16px;transition:all .3s;cursor:none;}
+.ly-tr:hover{background:var(--white);}
+.ly-tr.curr{background:var(--ink);border-left:3px solid var(--gold);}
+.ly-tr.curr .lt-name{color:var(--cream);}
+.ly-tr.curr .lt-pts{color:var(--gold2);}
+.ly-tr.curr .lt-perks{color:rgba(245,240,232,0.55);}
+.lt-ico{font-size:1.6rem;flex-shrink:0;}
+.lt-name{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--ink);}
+.lt-pts{font-size:.66rem;letter-spacing:1.5px;color:var(--gold);margin-top:2px;}
+.lt-perks{font-size:.72rem;color:var(--muted);line-height:1.6;margin-top:3px;}
+.lt-badge{margin-left:auto;font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);padding:4px 10px;flex-shrink:0;}
+.lt-badge.curr{background:var(--gold);border-color:var(--gold);color:var(--ink);}
+
+/* ===================== ROUTES ===================== */
+.routes-section{background:var(--cream);}
+.r-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.r-card{background:var(--white);padding:32px 26px;cursor:none;transition:all .35s;position:relative;overflow:hidden;}
+.r-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:width .4s ease;}
+.r-card:hover{background:var(--cream2);box-shadow:0 4px 24px var(--shadow);}
+.r-card:hover::after{width:100%;}
+.r-flag{font-size:1.8rem;margin-bottom:12px;display:block;}
+.r-cities{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.r-city{font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;color:var(--ink);}
+.r-code{font-size:.6rem;letter-spacing:2px;color:var(--muted);display:block;}
+.r-arr{color:var(--gold);font-size:.9rem;}
+.r-price{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);}
+.r-meta{display:flex;gap:12px;margin-top:8px;font-size:.66rem;color:var(--muted);}
+.r-badge{font-size:.57rem;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--border2);color:var(--gold);padding:3px 9px;display:inline-block;margin-top:8px;}
+
+/* ===================== FLIGHTS TABLE ===================== */
+.fl-hdr{display:grid;grid-template-columns:84px 1.2fr 1fr 88px 88px 108px 118px;padding:11px 20px;background:rgba(26,23,20,0.04);border:1px solid var(--border);margin-bottom:2px;}
+.fh{font-size:.57rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.fl-row{display:grid;grid-template-columns:84px 1.2fr 1fr 88px 88px 108px 118px;padding:16px 20px;background:var(--white);border:1px solid var(--border);margin-bottom:2px;cursor:none;transition:all .22s;align-items:center;}
+.fl-row:hover{background:var(--cream2);border-color:var(--border2);}
+.fn{font-size:.73rem;letter-spacing:1.5px;color:var(--gold);font-weight:500;}
+.fa_{font-size:.64rem;color:var(--muted);}
+.fr_{font-size:.86rem;color:var(--ink);}
+.fd_{font-size:.66rem;color:var(--muted);}
+.f-st{font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:20px;display:inline-block;}
+.f-st.on{background:rgba(74,94,79,0.1);color:var(--sage);border:1px solid rgba(74,94,79,0.2);}
+.f-st.dl{background:rgba(184,150,90,0.12);color:var(--gold);border:1px solid var(--border2);}
+.f-st.bd{background:rgba(139,58,47,0.1);color:var(--rust2);border:1px solid var(--border3);}
+.f-price{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold);}
+.f-bk{background:none;border:1px solid var(--ink);color:var(--ink);padding:7px 13px;font-family:'DM Sans',sans-serif;font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;cursor:none;transition:all .3s;}
+.f-bk:hover{background:var(--ink);color:var(--gold2);}
+
+/* ===================== FLEET ===================== */
+.fleet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.ac-card{background:var(--cream2);padding:36px 28px;transition:all .35s;}
+.ac-card:hover{background:var(--white);box-shadow:0 4px 20px var(--shadow);}
+.ac-ico{font-size:2.5rem;margin-bottom:14px;display:block;}
+.ac-name{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.ac-model{font-size:.64rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+.ac-spec{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.76rem;}
+.ac-sl{color:var(--muted);}
+.ac-sv{color:var(--ink);}
+
+/* ===================== CABINS ===================== */
+.cabin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+.cab-card{background:var(--white);padding:48px 32px;transition:all .35s;}
+.cab-card.feat{background:var(--ink);}
+.cab-card:not(.feat):hover{background:var(--cream2);}
+.cab-badge{font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:block;}
+.cab-card.feat .cab-badge{color:rgba(212,170,110,0.7);}
+.cab-ttl{font-family:'Playfair Display',serif;font-size:2rem;font-weight:300;color:var(--ink);margin-bottom:6px;}
+.cab-card.feat .cab-ttl{color:var(--cream);}
+.cab-price{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);margin-bottom:20px;}
+.cab-feats{display:flex;flex-direction:column;gap:9px;margin-bottom:28px;}
+.cab-feat{font-size:.77rem;color:var(--muted);padding-left:14px;position:relative;}
+.cab-feat::before{content:'—';position:absolute;left:0;color:var(--gold);}
+.cab-card.feat .cab-feat{color:rgba(245,240,232,0.6);}
+.cab-btn{display:inline-block;padding:11px 28px;border:1px solid var(--border2);color:var(--gold);font-family:'DM Sans',sans-serif;font-size:.64rem;letter-spacing:2px;text-transform:uppercase;cursor:none;text-decoration:none;transition:all .3s;}
+.cab-card.feat .cab-btn{border-color:rgba(212,170,110,0.25);color:var(--gold2);}
+.cab-btn:hover{background:var(--ink);border-color:var(--ink);color:var(--gold2);}
+
+/* ===================== AMENITIES ===================== */
+.am-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);}
+.am-card{background:var(--cream2);padding:34px 22px;text-align:center;transition:all .35s;}
+.am-card:hover{background:var(--white);box-shadow:0 4px 16px var(--shadow);}
+.am-ico{font-size:1.9rem;margin-bottom:12px;display:block;}
+.am-ttl{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--ink);margin-bottom:7px;}
+.am-desc{font-size:.75rem;color:var(--muted);line-height:1.85;}
+
+/* ===================== BOOKING MODAL ===================== */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(26,23,20,0.6);backdrop-filter:blur(8px);z-index:900;align-items:center;justify-content:center;}
+.modal-ov.show{display:flex;}
+.modal{background:var(--white);border:1px solid var(--border);width:90vw;max-width:580px;max-height:90vh;overflow-y:auto;padding:44px;position:relative;box-shadow:0 20px 60px var(--shadow);}
+.modal-x{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:none;transition:color .3s;}
+.modal-x:hover{color:var(--ink);}
+.modal-ttl{font-family:'Playfair Display',serif;font-size:2rem;font-weight:300;color:var(--ink);margin-bottom:4px;}
+.modal-sub{font-size:.74rem;color:var(--muted);margin-bottom:26px;}
+.m-sum{background:var(--cream2);border:1px solid var(--border2);padding:18px 20px;margin-bottom:22px;}
+.m-route{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--ink);}
+.m-meta{font-size:.68rem;color:var(--muted);margin-top:3px;}
+.m-price{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);}
+.cab-pick{display:flex;gap:1px;background:var(--border);margin-bottom:22px;}
+.cp-btn{flex:1;padding:12px 6px;text-align:center;font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;background:var(--cream2);color:var(--muted);cursor:none;border:none;font-family:'DM Sans',sans-serif;transition:all .3s;}
+.cp-btn.active{background:var(--ink);color:var(--gold2);}
+.m-fld{margin-bottom:17px;}
+.m-lbl{display:block;font-size:.56px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-size:.56rem;}
+.m-inp{width:100%;background:var(--cream2);border:1px solid var(--border);padding:12px 15px;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--ink);outline:none;transition:border .3s;}
+.m-inp:focus{border-color:var(--gold);}
+.m-inp::placeholder{color:rgba(26,23,20,0.2);}
+.m-2col{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.m-total{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid var(--border);margin:20px 0 12px;}
+.m-tot-lbl{font-size:.66rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.m-tot-val{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--gold);}
+.m-confirm{width:100%;background:var(--ink);color:var(--gold2);border:none;padding:15px;font-family:'DM Sans',sans-serif;font-size:.74rem;letter-spacing:2.5px;text-transform:uppercase;cursor:none;transition:all .3s;}
+.m-confirm:hover{background:var(--gold);color:var(--ink);}
+
+/* ===================== SUCCESS ===================== */
+#sucModal{display:none;position:fixed;inset:0;background:rgba(245,240,232,0.97);backdrop-filter:blur(12px);z-index:2000;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;}
+#sucModal.show{display:flex;}
+.suc-ico{font-size:5rem;margin-bottom:20px;animation:pop .6s cubic-bezier(.17,.67,.83,.67) both;}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.suc-ttl{font-family:'Playfair Display',serif;font-size:3rem;font-weight:300;color:var(--ink);margin-bottom:10px;}
+.suc-sub{font-size:.86rem;color:var(--muted);margin-bottom:26px;line-height:2.1;}
+.suc-ref{font-family:'Playfair Display',serif;font-size:1.75rem;color:var(--gold);border:1px solid var(--border2);padding:13px 40px;letter-spacing:5px;margin-bottom:36px;}
+
+/* ===================== FOOTER ===================== */
+footer{background:var(--ink);padding:72px 64px 36px;border-top:1px solid var(--border);position:relative;z-index:10;}
+.ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:52px;margin-bottom:48px;}
+.ft-brand{font-family:'Playfair Display',serif;font-size:1.6rem;letter-spacing:4px;color:var(--gold2);margin-bottom:12px;}
+.ft-desc{font-size:.78rem;color:rgba(245,240,232,0.45);line-height:1.9;max-width:260px;}
+.ft-col h4{font-size:.58rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.ft-col ul li a{font-size:.78rem;color:rgba(245,240,232,0.45);text-decoration:none;transition:color .3s;}
+.ft-col ul li a:hover{color:var(--gold2);}
+.ft-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid rgba(245,240,232,0.07);font-size:.62rem;color:rgba(245,240,232,0.2);letter-spacing:1px;}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  nav,nav.sc{padding:16px 22px;}
+  .n-links{display:none;}
+  .section,.srch-sec,footer{padding-left:22px;padding-right:22px;}
+  .s-grid,.ai-wrap,.seat-wrap,.loyalty-wrap,.ci-wrap{grid-template-columns:1fr;}
+  .r-grid,.fleet-grid,.price-grid{grid-template-columns:1fr 1fr;}
+  .cabin-grid{grid-template-columns:1fr;}
+  .am-grid,.weather-grid{grid-template-columns:1fr 1fr;}
+  .ft-grid{grid-template-columns:1fr 1fr;gap:26px;}
+  .fl-hdr,.fl-row{grid-template-columns:70px 1fr 1fr 80px 80px;}
+  .fh:nth-child(6),.f-st,.fh:nth-child(7),.f-price,.f-bk{display:none;}
+  .mybookings-panel{width:100%;}
+  .track-stats{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+  .r-grid,.fleet-grid,.price-grid{grid-template-columns:1fr;}
+  .weather-grid,.am-grid{grid-template-columns:1fr 1fr;}
+  .h-stats{display:none;}
+  .m-2col,.ci-2col{grid-template-columns:1fr;}
+  .h-title{font-size:4rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="planeCanvas"></canvas>
+
+<!-- MY BOOKINGS OVERLAY -->
+<div class="mb-overlay" id="mbOverlay" onclick="closeMyBookings()"></div>
+
+<!-- MY BOOKINGS PANEL -->
+<div class="mybookings-panel" id="mbPanel">
+  <div class="mb-header">
+    <div class="mb-title">My Bookings</div>
+    <button class="mb-close" onclick="closeMyBookings()">✕</button>
+  </div>
+  <div class="mb-tabs">
+    <button class="mb-tab active" onclick="switchMbTab(this,'upcoming')">Upcoming</button>
+    <button class="mb-tab" onclick="switchMbTab(this,'completed')">Completed</button>
+    <button class="mb-tab" onclick="switchMbTab(this,'cancelled')">Cancelled</button>
+  </div>
+  <div class="mb-body" id="mbBody"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="n-logo"><div class="n-logo-dot"></div>ATIGOO</a>
+  <ul class="n-links">
+    <li><a href="#search">Book</a></li>
+    <li><a href="#ai">AI Planner</a></li>
+    <li><a href="#tracker">Track Flight</a></li>
+    <li><a href="#routes">Routes</a></li>
+    <li><a href="#loyalty">Miles</a></li>
+    <li><a href="#checkin">Check-In</a></li>
+  </ul>
+  <div class="n-right">
+    <div class="n-pts" onclick="openMyBookings()">✦ 14,200 Miles</div>
+    <button class="n-mybookings" onclick="openMyBookings()">My Bookings</button>
+    <a href="#search" class="n-cta">Book Now</a>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-bar" style="margin-top:0;position:relative;z-index:10;">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="h-badge">✦ Premium World Airlines · Est. 2025</div>
+  <h1 class="h-title"><span class="h-t1">Fly the</span><span class="h-t2">World.</span></h1>
+  <p class="h-tag">Premium · Precision · Prestige</p>
+  <p class="h-desc">Atigoo connects you to 200+ destinations across every continent — first-class aircraft, world-class service, and a promise to make every journey extraordinary.</p>
+  <div class="h-btns">
+    <a href="#search" class="btn-gold">Book a Flight</a>
+    <a href="#ai" class="btn-ink">AI Trip Planner</a>
+  </div>
+  <div class="h-stats">
+    <div class="h-stat"><span class="h-sn">200+</span><span class="h-sl">Destinations</span></div>
+    <div class="h-stat"><span class="h-sn">48</span><span class="h-sl">Aircraft</span></div>
+    <div class="h-stat"><span class="h-sn">99.1%</span><span class="h-sl">On-Time</span></div>
+    <div class="h-stat"><span class="h-sn">5M+</span><span class="h-sl">Flyers</span></div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section class="srch-sec" id="search">
+  <div class="srch-card">
+    <div class="s-tabs">
+      <button class="s-tab active" onclick="setTab(this)">✈ One Way</button>
+      <button class="s-tab" onclick="setTab(this)">⇄ Round Trip</button>
+      <button class="s-tab" onclick="setTab(this)">✦ Multi-City</button>
+    </div>
+    <div class="s-grid">
+      <div class="s-fld"><div class="s-lbl">From</div>
+        <select class="s-inp" id="sFrom">
+          <option value="">Select City</option>
+          <option>Delhi (DEL)</option><option>Mumbai (BOM)</option><option>Bengaluru (BLR)</option>
+          <option>Chennai (MAA)</option><option>Hyderabad (HYD)</option><option>Kolkata (CCU)</option>
+          <option>Dubai (DXB)</option><option>Singapore (SIN)</option><option>London (LHR)</option>
+          <option>New York (JFK)</option><option>Paris (CDG)</option><option>Tokyo (NRT)</option>
+          <option>Sydney (SYD)</option><option>Bangkok (BKK)</option><option>Hong Kong (HKG)</option>
+          <option>Toronto (YYZ)</option><option>Frankfurt (FRA)</option><option>Amsterdam (AMS)</option>
+          <option>Seoul (ICN)</option><option>Kuala Lumpur (KUL)</option><option>Istanbul (IST)</option>
+          <option>Cairo (CAI)</option><option>Johannesburg (JNB)</option><option>São Paulo (GRU)</option>
+          <option>Los Angeles (LAX)</option><option>Maldives (MLE)</option>
+        </select>
+      </div>
+      <div class="s-fld"><div class="s-lbl">To</div>
+        <select class="s-inp" id="sTo">
+          <option value="">Select City</option>
+          <option>Dubai (DXB)</option><option>Singapore (SIN)</option><option>London (LHR)</option>
+          <option>New York (JFK)</option><option>Paris (CDG)</option><option>Tokyo (NRT)</option>
+          <option>Sydney (SYD)</option><option>Bangkok (BKK)</option><option>Hong Kong (HKG)</option>
+          <option>Delhi (DEL)</option><option>Mumbai (BOM)</option><option>Bengaluru (BLR)</option>
+          <option>Toronto (YYZ)</option><option>Frankfurt (FRA)</option><option>Amsterdam (AMS)</option>
+          <option>Seoul (ICN)</option><option>Kuala Lumpur (KUL)</option><option>Istanbul (IST)</option>
+          <option>Cairo (CAI)</option><option>Johannesburg (JNB)</option><option>São Paulo (GRU)</option>
+          <option>Los Angeles (LAX)</option><option>Bali (DPS)</option><option>Rome (FCO)</option><option>Maldives (MLE)</option>
+        </select>
+      </div>
+      <div class="s-fld"><div class="s-lbl">Depart</div><input class="s-inp" type="date" id="sDep"/></div>
+      <div class="s-fld"><div class="s-lbl">Passengers</div>
+        <select class="s-inp" id="sPax">
+          <option>1 Adult</option><option>2 Adults</option><option>3 Adults</option>
+          <option>4 Adults</option><option>2 Adults + 1 Child</option><option>2 Adults + 2 Children</option>
+        </select>
+      </div>
+      <div class="s-fld" style="display:flex;align-items:flex-end;"><button class="s-btn" onclick="doSearch()">Search Flights →</button></div>
+    </div>
+    <div id="srchRes"></div>
+  </div>
+</section>
+
+<!-- AI PLANNER -->
+<section class="section sec-alt" id="ai">
+  <span class="s-eye reveal">Smart Feature</span>
+  <h2 class="s-ttl reveal">AI Trip <em>Planner</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="ai-wrap reveal">
+    <div class="ai-left">
+      <p>Tell our AI your dream trip. It'll suggest the best destinations, flights and cabin class for your budget and travel style.</p>
+      <div class="ai-chips" id="aiChips">
+        <div class="ai-chip" onclick="aiChip(this,'🏖️ Beach getaway')">🏖️ Beach</div>
+        <div class="ai-chip" onclick="aiChip(this,'🏙️ City break')">🏙️ City</div>
+        <div class="ai-chip" onclick="aiChip(this,'🏔️ Adventure trip')">🏔️ Adventure</div>
+        <div class="ai-chip" onclick="aiChip(this,'🍜 Food and culture')">🍜 Culture</div>
+        <div class="ai-chip" onclick="aiChip(this,'💼 Business trip')">💼 Business</div>
+        <div class="ai-chip" onclick="aiChip(this,'❤️ Honeymoon')">❤️ Honeymoon</div>
+        <div class="ai-chip" onclick="aiChip(this,'💰 Budget travel')">💰 Budget</div>
+      </div>
+      <div class="ai-inp-wrap">
+        <input class="ai-inp" id="aiInput" placeholder="e.g. 5 days, warm beach, budget ₹30,000..." onkeydown="if(event.key==='Enter')sendAI()"/>
+        <button class="ai-send" onclick="sendAI()">→</button>
+      </div>
+    </div>
+    <div class="ai-right" id="aiChat">
+      <div class="ai-msg"><div class="ai-role ai">Atigoo AI</div><div class="ai-text">Hello! I'm your personal Atigoo travel assistant ✈️ Tell me your dream trip and I'll find the perfect flights, routes and cabin class. Try a chip above or type freely!</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICE TRACKER -->
+<section class="section" id="prices">
+  <span class="s-eye reveal">Smart Feature</span>
+  <h2 class="s-ttl reveal">Price <em>Tracker</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="price-grid" id="priceGrid"></div>
+</section>
+
+<!-- FLIGHT STATUS TRACKER -->
+<section class="section sec-alt tracker-section" id="tracker">
+  <span class="s-eye reveal">Live Feature</span>
+  <h2 class="s-ttl reveal">Track Your <em>Flight</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="tracker-wrap reveal">
+    <div class="tracker-bar">
+      <input class="tr-inp" id="trackInput" placeholder="Enter flight number e.g. ATG 201, ATG 505, ATG 312..." onkeydown="if(event.key==='Enter')trackFlight()"/>
+      <button class="tr-btn" onclick="trackFlight()">Track →</button>
+    </div>
+    <div id="trackerResult"></div>
+  </div>
+</section>
+
+<!-- SEAT MAP -->
+<section class="section" id="seats">
+  <span class="s-eye reveal">Smart Feature</span>
+  <h2 class="s-ttl reveal">Choose Your <em>Seat</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="seat-wrap reveal">
+    <div class="seat-info">
+      <div class="sc-tabs">
+        <button class="sc-tab active" onclick="switchSeat(this,'eco')">Economy</button>
+        <button class="sc-tab" onclick="switchSeat(this,'bus')">Business</button>
+        <button class="sc-tab" onclick="switchSeat(this,'fst')">First</button>
+      </div>
+      <div class="seat-legend">
+        <div class="sl-item"><div class="sl-box" style="background:rgba(26,23,20,0.07);border:1px solid rgba(26,23,20,0.12)"></div>Available</div>
+        <div class="sl-item"><div class="sl-box" style="background:rgba(184,150,90,0.12);border:1px solid rgba(184,150,90,0.28)"></div>Premium / Extra Legroom</div>
+        <div class="sl-item"><div class="sl-box" style="background:rgba(26,23,20,0.03);border:1px solid rgba(26,23,20,0.06)"></div>Taken</div>
+        <div class="sl-item"><div class="sl-box" style="background:var(--gold);border:1px solid var(--gold2)"></div>Your Selection</div>
+      </div>
+      <p style="font-size:.75rem;color:var(--muted);line-height:1.8;">Click any available seat to select it. Premium seats offer extra legroom, priority boarding and enhanced meal service.</p>
+      <div class="seat-sel-info" id="seatSelInfo">
+        <div style="font-size:.57rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Selected Seat</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--ink)" id="seatSelName">—</div>
+        <div style="font-size:.7rem;color:var(--gold);margin-top:3px" id="seatSelExtra"></div>
+        <button style="margin-top:14px;width:100%;" class="s-btn" onclick="openBooking('ATG201','Delhi (DEL)','Dubai (DXB)','₹18,500','08:15','11:45','B787')">Book This Seat →</button>
+      </div>
+    </div>
+    <div class="seat-map-area"><div class="plane-nose">NOSE</div><div id="seatRows"></div><div class="plane-tail">TAIL</div></div>
+  </div>
+</section>
+
+<!-- WEATHER -->
+<section class="section sec-alt" id="weather">
+  <span class="s-eye reveal">Live Feature</span>
+  <h2 class="s-ttl reveal">Weather at <em>Destination</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="weather-grid" id="weatherGrid"></div>
+</section>
+
+<!-- ONLINE CHECK-IN -->
+<section class="section checkin-section" id="checkin">
+  <span class="s-eye reveal">Smart Feature</span>
+  <h2 class="s-ttl reveal">Online <em>Check-In</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="ci-wrap reveal">
+    <div class="ci-left">
+      <p>Check in online up to 48 hours before departure. Choose your seat, get your boarding pass and skip the queues.</p>
+      <div class="ci-steps">
+        <div class="ci-step"><div class="ci-step-num">01</div><div><div class="ci-step-title">Enter Booking Reference</div><div class="ci-step-desc">Find your reference on your confirmation email (e.g. ATG-123456)</div></div></div>
+        <div class="ci-step"><div class="ci-step-num">02</div><div><div class="ci-step-title">Verify Identity</div><div class="ci-step-desc">Enter the lead passenger's last name and passport/ID number</div></div></div>
+        <div class="ci-step"><div class="ci-step-num">03</div><div><div class="ci-step-title">Choose Your Seat</div><div class="ci-step-desc">Select from available seats or upgrade to premium at a special rate</div></div></div>
+        <div class="ci-step"><div class="ci-step-num">04</div><div><div class="ci-step-title">Get Boarding Pass</div><div class="ci-step-desc">Download or email your boarding pass as PDF or to Apple/Google Wallet</div></div></div>
+      </div>
+    </div>
+    <div class="ci-right">
+      <div class="ci-fld"><label class="ci-lbl">Booking Reference</label><input class="ci-inp" type="text" placeholder="e.g. ATG-123456" id="ciRef"/></div>
+      <div class="ci-2col">
+        <div class="ci-fld"><label class="ci-lbl">Last Name</label><input class="ci-inp" type="text" placeholder="Raj" id="ciLn"/></div>
+        <div class="ci-fld"><label class="ci-lbl">Departure Date</label><input class="ci-inp" type="date" id="ciDate"/></div>
+      </div>
+      <div class="ci-fld"><label class="ci-lbl">Flight Number</label><input class="ci-inp" type="text" placeholder="e.g. ATG 201" id="ciNum"/></div>
+      <div class="ci-fld"><label class="ci-lbl">Passport / ID Number</label><input class="ci-inp" type="text" placeholder="A1234567" id="ciPass"/></div>
+      <button class="ci-btn" onclick="doCheckIn()">Check In Online →</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOYALTY -->
+<section class="section" id="loyalty">
+  <span class="s-eye reveal">Rewards</span>
+  <h2 class="s-ttl reveal">Atigoo <em>Miles Club</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="loyalty-wrap reveal">
+    <div class="ly-left">
+      <div class="ly-tier-lbl">✦ Gold Tier Member</div>
+      <div class="ly-title">Earn Miles.<br>Fly Free.</div>
+      <div class="ly-desc">Earn miles on every flight and redeem for upgrades, free flights, lounges and exclusive experiences worldwide.</div>
+      <span class="ly-pts">14,200</span>
+      <span class="ly-pts-lbl">Miles Balance</span>
+      <div style="font-size:.7rem;color:rgba(26,23,20,0.55);margin-top:16px;margin-bottom:6px">5,800 miles to Platinum</div>
+      <div class="ly-bar-track"><div class="ly-bar-fill" id="lyFill"></div></div>
+      <div class="ly-bar-lbrs"><span>Gold 10k</span><span>Platinum 20k</span></div>
+    </div>
+    <div class="ly-right">
+      <span class="s-eye">Membership Tiers</span>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.55rem;color:var(--ink);margin-bottom:6px;">Earn More. <em style="font-style:italic;color:var(--gold)">Fly Better.</em></h3>
+      <div class="ly-tiers">
+        <div class="ly-tr"><span class="lt-ico">🥉</span><div><div class="lt-name">Silver</div><div class="lt-pts">0 – 9,999 Miles</div><div class="lt-perks">Priority check-in · 1.2× miles · Basic lounge</div></div><span class="lt-badge">Starter</span></div>
+        <div class="ly-tr curr"><span class="lt-ico">🥇</span><div><div class="lt-name">Gold</div><div class="lt-pts">10,000 – 19,999 Miles</div><div class="lt-perks">Lounge access · 1.5× miles · Free seat upgrades</div></div><span class="lt-badge curr">Current</span></div>
+        <div class="ly-tr"><span class="lt-ico">💎</span><div><div class="lt-name">Platinum</div><div class="lt-pts">20,000 – 49,999 Miles</div><div class="lt-perks">Global lounges · 2× miles · Business upgrades</div></div><span class="lt-badge">Next</span></div>
+        <div class="ly-tr"><span class="lt-ico">👑</span><div><div class="lt-name">Obsidian</div><div class="lt-pts">50,000+ Miles</div><div class="lt-perks">First Class upgrades · 3× miles · Concierge</div></div><span class="lt-badge">Elite</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUTES -->
+<section class="section routes-section" id="routes">
+  <span class="s-eye reveal">Popular Routes</span>
+  <h2 class="s-ttl reveal">Where Will You <em>Go Next?</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="r-grid" id="routesGrid"></div>
+</section>
+
+<!-- FLIGHTS -->
+<section class="section sec-alt" id="flights">
+  <span class="s-eye reveal">Today's Schedule</span>
+  <h2 class="s-ttl reveal">All <em>Departures</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="fl-hdr"><div class="fh">Flight</div><div class="fh">Route</div><div class="fh">Aircraft</div><div class="fh">Departs</div><div class="fh">Arrives</div><div class="fh">Status</div><div class="fh">Price</div></div>
+  <div id="flightsTable"></div>
+</section>
+
+<!-- FLEET -->
+<section class="section" id="fleet">
+  <span class="s-eye reveal">Our Fleet</span>
+  <h2 class="s-ttl reveal">World-Class <em>Aircraft</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="fleet-grid" id="fleetGrid"></div>
+</section>
+
+<!-- CABINS -->
+<section class="section sec-alt" id="cabins">
+  <span class="s-eye reveal">Travel Classes</span>
+  <h2 class="s-ttl reveal">Choose Your <em>Experience</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="cabin-grid">
+    <div class="cab-card reveal"><span class="cab-badge">Economy</span><div class="cab-ttl">Economy</div><div class="cab-price">From ₹8,900</div><div class="cab-feats"><div class="cab-feat">Reclining seats — 31" pitch</div><div class="cab-feat">10" personal entertainment screen</div><div class="cab-feat">Complimentary meals & beverages</div><div class="cab-feat">23 kg checked baggage</div><div class="cab-feat">USB & power at every seat</div></div><a href="#search" class="cab-btn">Book Economy</a></div>
+    <div class="cab-card feat reveal r1"><span class="cab-badge">✦ Most Popular</span><div class="cab-ttl">Business</div><div class="cab-price">From ₹38,000</div><div class="cab-feats"><div class="cab-feat">Lie-flat seats — 180° recline</div><div class="cab-feat">Private suite with direct aisle</div><div class="cab-feat">Fine dining with premium wines</div><div class="cab-feat">40 kg checked baggage</div><div class="cab-feat">Complimentary Wi-Fi throughout</div></div><a href="#search" class="cab-btn">Book Business</a></div>
+    <div class="cab-card reveal r2"><span class="cab-badge">✦✦ Ultra Premium</span><div class="cab-ttl">First Class</div><div class="cab-price">From ₹1,20,000</div><div class="cab-feats"><div class="cab-feat">Private enclosed suite</div><div class="cab-feat">Double bed & luxury bedding</div><div class="cab-feat">Personal chef & sommelier</div><div class="cab-feat">64 kg checked baggage</div><div class="cab-feat">Onboard spa & shower suite</div></div><a href="#search" class="cab-btn">Book First</a></div>
+  </div>
+</section>
+
+<!-- AMENITIES -->
+<section class="section">
+  <span class="s-eye reveal">The Atigoo Way</span>
+  <h2 class="s-ttl reveal">Luxury at <em>Every Altitude</em></h2>
+  <div class="s-rule reveal"></div>
+  <div class="am-grid">
+    <div class="am-card reveal"><span class="am-ico">🍽️</span><div class="am-ttl">Fine Dining</div><div class="am-desc">Chef-curated menus with regional & international cuisine paired with premium wines.</div></div>
+    <div class="am-card reveal r1"><span class="am-ico">🛏️</span><div class="am-ttl">Lie-Flat Beds</div><div class="am-desc">Fully flat suites in Business & First Class — arrive refreshed at any destination.</div></div>
+    <div class="am-card reveal r2"><span class="am-ico">📡</span><div class="am-ttl">Satellite Wi-Fi</div><div class="am-desc">High-speed broadband across all cabin classes on every Atigoo flight.</div></div>
+    <div class="am-card reveal r3"><span class="am-ico">🎬</span><div class="am-ttl">4K Entertainment</div><div class="am-desc">4K screens with 3,000+ hours of films, shows, music and games.</div></div>
+    <div class="am-card reveal"><span class="am-ico">🧖</span><div class="am-ttl">Onboard Spa</div><div class="am-desc">Spa treatments on A380 ultra-long-haul routes — massages, facials, relaxation.</div></div>
+    <div class="am-card reveal r1"><span class="am-ico">🥂</span><div class="am-ttl">Premium Bar</div><div class="am-desc">Social lounge bar on A380 with signature cocktails and fine spirits.</div></div>
+    <div class="am-card reveal r2"><span class="am-ico">✦</span><div class="am-ttl">Priority Service</div><div class="am-desc">Dedicated check-in, fast-track security and exclusive airport lounges.</div></div>
+    <div class="am-card reveal r3"><span class="am-ico">🚗</span><div class="am-ttl">Ground Transfer</div><div class="am-desc">Chauffeur service from home to airport for Business & First Class guests.</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-grid">
+    <div><div class="ft-brand">ATIGOO</div><div class="ft-desc">Redefining premium air travel across 200+ destinations worldwide. World-class service, exceptional aircraft, extraordinary journeys.</div></div>
+    <div class="ft-col"><h4>Fly</h4><ul><li><a href="#">Book a Flight</a></li><li><a href="#">Online Check-In</a></li><li><a href="#">Flight Status</a></li><li><a href="#">Manage Booking</a></li><li><a href="#">Baggage Info</a></li></ul></div>
+    <div class="ft-col"><h4>Experience</h4><ul><li><a href="#">First Class</a></li><li><a href="#">Business Class</a></li><li><a href="#">Economy</a></li><li><a href="#">Airport Lounges</a></li><li><a href="#">Atigoo Miles</a></li></ul></div>
+    <div class="ft-col"><h4>Help</h4><ul><li><a href="#">Help Centre</a></li><li><a href="#">Contact Us</a></li><li><a href="#">Disruptions</a></li><li><a href="#">Refund Policy</a></li><li><a href="#">Careers</a></li></ul></div>
+  </div>
+  <div class="ft-bottom"><span>© 2025 Atigoo Airlines · All rights reserved</span><span>ATIGOO · FLY THE WORLD</span></div>
+</footer>
+
+<!-- BOOKING MODAL -->
+<div class="modal-ov" id="bookModal" onclick="closeOv(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <div class="modal-ttl">Book Your Flight</div>
+    <div class="modal-sub" id="mSub">Complete your booking below</div>
+    <div class="m-sum" id="mSum"></div>
+    <div class="cab-pick">
+      <button class="cp-btn active" onclick="setCabin(this,1)">Economy</button>
+      <button class="cp-btn" onclick="setCabin(this,2.8)">Business</button>
+      <button class="cp-btn" onclick="setCabin(this,4.5)">First Class</button>
+    </div>
+    <div class="m-2col"><div class="m-fld"><label class="m-lbl">First Name</label><input class="m-inp" type="text" placeholder="Atishay" id="mFn"/></div><div class="m-fld"><label class="m-lbl">Last Name</label><input class="m-inp" type="text" placeholder="Raj" id="mLn"/></div></div>
+    <div class="m-fld"><label class="m-lbl">Email Address</label><input class="m-inp" type="email" placeholder="atishay@email.com" id="mEm"/></div>
+    <div class="m-2col"><div class="m-fld"><label class="m-lbl">Passport / ID</label><input class="m-inp" type="text" placeholder="A1234567" id="mPp"/></div><div class="m-fld"><label class="m-lbl">Phone</label><input class="m-inp" type="tel" placeholder="+91 98765 43210" id="mPh"/></div></div>
+    <div class="m-2col">
+      <div class="m-fld"><label class="m-lbl">Meal</label><select class="m-inp" id="mMl"><option>Standard</option><option>Vegetarian</option><option>Vegan</option><option>Kosher</option><option>Halal</option><option>Gluten-Free</option></select></div>
+      <div class="m-fld"><label class="m-lbl">Seat Preference</label><select class="m-inp" id="mSt"><option>No Preference</option><option>Window</option><option>Aisle</option><option>Extra Legroom</option></select></div>
+    </div>
+    <div class="m-total"><div class="m-tot-lbl">Total Amount</div><div class="m-tot-val" id="mTot">₹0</div></div>
+    <button class="m-confirm" onclick="confirmBooking()">Confirm & Pay →</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="sucModal"><div class="suc-ico">✈️</div><div class="suc-ttl">Booking Confirmed!</div><div class="suc-sub" id="sucTxt">Your flight is confirmed.</div><div class="suc-ref" id="sucRef">ATG-000000</div><button class="btn-gold" onclick="closeSuc()">Back to Home</button></div>
+
+<script>
+/* ============================================================
+   PLANE PARTICLES — cream/gold/ink theme
+============================================================ */
+(function(){
+  const cv=document.getElementById('planeCanvas');
+  const ctx=cv.getContext('2d');
+  let W,H,P=[],mx=-999,my=-999;
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+
+  function drawPlane(x,y,a,sz,al){
+    ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.rotate(a);ctx.scale(sz,sz);
+    // use gold/ink colors matching portfolio
+    ctx.fillStyle='rgba(184,150,90,0.75)';
+    ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,2);ctx.lineTo(-5,-2);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(184,150,90,0.5)';
+    ctx.beginPath();ctx.moveTo(1,0);ctx.lineTo(-3,5.5);ctx.lineTo(-4.5,0.5);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(1,0);ctx.lineTo(-3,-5.5);ctx.lineTo(-4.5,-0.5);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(184,150,90,0.35)';
+    ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(-7,2.5);ctx.lineTo(-6.2,0);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+
+  function Pt(){
+    this.x=Math.random()*2000;this.y=Math.random()*1200;
+    this.vx=(Math.random()-.5)*.28;this.vy=(Math.random()-.5)*.28-.1;
+    this.a=Math.random()*Math.PI*2;this.va=(Math.random()-.5)*.005;
+    this.sz=Math.random()*.52+.26;this.al=Math.random()*.45+.1;
+    this.life=Math.random()*500+300;this.age=Math.random()*300;
+  }
+  Pt.prototype.upd=function(){
+    this.age++;if(this.age>this.life){this.x=Math.random()*W;this.y=Math.random()*H;this.age=0;this.life=Math.random()*500+300;}
+    this.x+=this.vx;this.y+=this.vy;this.a+=this.va;
+    if(this.x<-30)this.x=W+30;if(this.x>W+30)this.x=-30;
+    if(this.y<-30)this.y=H+30;if(this.y>H+30)this.y=-30;
+    const dx=this.x-mx,dy=this.y-my,d=Math.sqrt(dx*dx+dy*dy),R=145;
+    if(d<R&&d>0){const f=((R-d)/R)**2*3.2;this.vx+=dx/d*f;this.vy+=dy/d*f;}
+    this.vx*=.978;this.vy*=.978;
+    const sp=Math.sqrt(this.vx*this.vx+this.vy*this.vy);
+    if(sp>3.5){this.vx=this.vx/sp*3.5;this.vy=this.vy/sp*3.5;}
+    if(sp>.35){const ta=Math.atan2(this.vy,this.vx);let dd=ta-this.a;while(dd>Math.PI)dd-=Math.PI*2;while(dd<-Math.PI)dd+=Math.PI*2;this.a+=dd*.07;}
+  };
+
+  for(let i=0;i<190;i++)P.push(new Pt());
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    P.forEach(p=>{p.upd();const lf=p.age/p.life;const fa=lf<.1?lf*10:lf>.85?(1-lf)/.15:1;drawPlane(p.x,p.y,p.a,p.sz,p.al*fa);});
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* CURSOR */
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-ring');
+let mx2=0,my2=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx2=e.clientX;my2=e.clientY;cur.style.left=mx2+'px';cur.style.top=my2+'px';});
+(function aR(){rx+=(mx2-rx)*.1;ry+=(my2-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(aR);})();
+document.querySelectorAll('a,button,.r-card,.fl-row,.ac-card,.am-card,.cab-card,.w-card,.pc,.ly-tr,.ai-chip,.seat').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+/* NAV SCROLL */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sc',scrollY>50));
+
+/* REVEAL */
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* DEALS TICKER */
+const DEALS=[
+  {r:'DEL → DXB',p:'₹18,500',s:'Save 22%'},{r:'BLR → SIN',p:'₹14,200',s:'Save 18%'},
+  {r:'BOM → LHR',p:'₹52,000',s:'Save 15%'},{r:'DEL → JFK',p:'₹78,000',s:'Save 30%'},
+  {r:'BOM → BKK',p:'₹12,800',s:'Save 25%'},{r:'HYD → CDG',p:'₹58,500',s:'Save 12%'},
+  {r:'DEL → NRT',p:'₹44,000',s:'Save 20%'},{r:'BOM → MLE',p:'₹8,900',s:'Save 35%'},
+];
+const tt=document.getElementById('tickerTrack');
+const th=DEALS.map(d=>`<span class="tick-item">✦ <strong>${d.r}</strong> from ${d.p} <span style="opacity:.5;font-size:.65rem;background:rgba(245,240,232,0.1);padding:2px 8px;">${d.s}</span>&nbsp;&nbsp;·&nbsp;&nbsp;</span>`).join('');
+tt.innerHTML=th+th;
+
+/* SEARCH */
+function setTab(el){document.querySelectorAll('.s-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+
+const FLIGHTS=[
+  {num:'ATG 101',from:'Delhi (DEL)',to:'New York (JFK)',ac:'A380',dep:'06:15',arr:'12:45+1',dur:'14h 30m',st:'on',stl:'On Time',price:'₹78,000'},
+  {num:'ATG 201',from:'Delhi (DEL)',to:'Dubai (DXB)',ac:'B787',dep:'08:15',arr:'11:45',dur:'3h 30m',st:'bd',stl:'Boarding',price:'₹18,500'},
+  {num:'ATG 312',from:'Bengaluru (BLR)',to:'Singapore (SIN)',ac:'A350',dep:'09:45',arr:'14:00',dur:'4h 15m',st:'on',stl:'On Time',price:'₹14,200'},
+  {num:'ATG 320',from:'Chennai (MAA)',to:'Bangkok (BKK)',ac:'B787',dep:'10:30',arr:'14:15',dur:'3h 45m',st:'on',stl:'On Time',price:'₹11,200'},
+  {num:'ATG 445',from:'Mumbai (BOM)',to:'Bangkok (BKK)',ac:'A380',dep:'11:20',arr:'15:20',dur:'4h 00m',st:'on',stl:'On Time',price:'₹12,800'},
+  {num:'ATG 050',from:'Mumbai (BOM)',to:'Maldives (MLE)',ac:'A350',dep:'12:00',arr:'13:30',dur:'1h 30m',st:'on',stl:'On Time',price:'₹8,900'},
+  {num:'ATG 505',from:'Mumbai (BOM)',to:'London (LHR)',ac:'B787',dep:'13:15',arr:'19:00',dur:'9h 45m',st:'dl',stl:'Delayed +30m',price:'₹52,000'},
+  {num:'ATG 620',from:'Hyderabad (HYD)',to:'Paris (CDG)',ac:'A350',dep:'14:00',arr:'20:20',dur:'10h 20m',st:'on',stl:'On Time',price:'₹58,500'},
+  {num:'ATG 720',from:'Kolkata (CCU)',to:'Hong Kong (HKG)',ac:'B787',dep:'15:00',arr:'19:50',dur:'4h 50m',st:'on',stl:'On Time',price:'₹22,000'},
+  {num:'ATG 830',from:'Delhi (DEL)',to:'Tokyo (NRT)',ac:'A380',dep:'16:30',arr:'01:30+1',dur:'9h 00m',st:'on',stl:'On Time',price:'₹44,000'},
+  {num:'ATG 910',from:'Bengaluru (BLR)',to:'Sydney (SYD)',ac:'A350',dep:'17:45',arr:'07:15+1',dur:'13h 30m',st:'bd',stl:'Boarding',price:'₹88,000'},
+  {num:'ATG 450',from:'Delhi (DEL)',to:'Frankfurt (FRA)',ac:'B787',dep:'18:30',arr:'23:00',dur:'8h 30m',st:'on',stl:'On Time',price:'₹46,000'},
+  {num:'ATG 551',from:'Mumbai (BOM)',to:'Toronto (YYZ)',ac:'A380',dep:'19:00',arr:'06:00+1',dur:'15h 00m',st:'on',stl:'On Time',price:'₹82,000'},
+  {num:'ATG 660',from:'Delhi (DEL)',to:'Istanbul (IST)',ac:'A350',dep:'20:00',arr:'23:30',dur:'7h 30m',st:'on',stl:'On Time',price:'₹32,000'},
+  {num:'ATG 770',from:'Chennai (MAA)',to:'Kuala Lumpur (KUL)',ac:'B787',dep:'21:00',arr:'00:30+1',dur:'3h 30m',st:'on',stl:'On Time',price:'₹9,800'},
+  {num:'ATG 880',from:'Mumbai (BOM)',to:'Seoul (ICN)',ac:'A380',dep:'22:00',arr:'08:30+1',dur:'9h 30m',st:'on',stl:'On Time',price:'₹48,000'},
+  {num:'ATG 990',from:'Kolkata (CCU)',to:'Cairo (CAI)',ac:'A350',dep:'23:00',arr:'04:30+1',dur:'7h 30m',st:'on',stl:'On Time',price:'₹28,500'},
+  {num:'ATG 111',from:'Delhi (DEL)',to:'Johannesburg (JNB)',ac:'A380',dep:'23:45',arr:'06:00+1',dur:'10h 15m',st:'on',stl:'On Time',price:'₹58,000'},
+  {num:'ATG 222',from:'Mumbai (BOM)',to:'Amsterdam (AMS)',ac:'B787',dep:'00:30',arr:'06:30',dur:'9h 00m',st:'on',stl:'On Time',price:'₹49,500'},
+  {num:'ATG 180',from:'Delhi (DEL)',to:'Los Angeles (LAX)',ac:'A380',dep:'07:30',arr:'00:30+1',dur:'17h 00m',st:'on',stl:'On Time',price:'₹92,000'},
+];
+
+function doSearch(){
+  const from=document.getElementById('sFrom').value,to=document.getElementById('sTo').value;
+  const r=document.getElementById('srchRes');
+  if(!from||!to){r.style.display='none';alert('Please select both From and To cities.');return;}
+  const fc=from.match(/\(([^)]+)\)/)?.[1]||'',tc=to.match(/\(([^)]+)\)/)?.[1]||'';
+  const res=FLIGHTS.filter(f=>f.from.includes(fc)||f.to.includes(tc));
+  r.style.display='block';
+  if(!res.length){r.innerHTML='<div style="padding:22px;text-align:center;font-size:.78rem;color:var(--muted);letter-spacing:1px">No matching flights found. Try different cities.</div>';return;}
+  r.innerHTML=`<div style="font-size:.55rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);padding:14px 0 10px">${res.length} Flight${res.length>1?'s':''} Found</div>`+
+  res.map(f=>`<div class="fl-row" onclick="openBooking('${f.num}','${f.from}','${f.to}','${f.price}','${f.dep}','${f.arr}','${f.ac}')">
+    <div><div class="fn">${f.num}</div></div>
+    <div><div class="fr_">${f.from} → ${f.to}</div><div class="fd_">${f.dur} · ${f.ac}</div></div>
+    <div></div><div><div class="fr_">${f.dep}</div></div><div><div class="fr_">${f.arr}</div></div>
+    <div><span class="f-st ${f.st}">${f.stl}</span></div>
+    <div><div class="f-price">${f.price}</div><button class="f-bk" onclick="event.stopPropagation();openBooking('${f.num}','${f.from}','${f.to}','${f.price}','${f.dep}','${f.arr}','${f.ac}')">Book →</button></div>
+  </div>`).join('');
+}
+
+/* MY BOOKINGS */
+let myBookings=[
+  {ref:'ATG-482931',num:'ATG 201',from:'Delhi',to:'Dubai',dep:'08:15',arr:'11:45',date:'24 Apr 2025',cabin:'Business',price:'₹51,800',status:'upcoming',miles:2890,ac:'Boeing 787'},
+  {ref:'ATG-371024',num:'ATG 312',from:'Bengaluru',to:'Singapore',dep:'09:45',arr:'14:00',date:'12 May 2025',cabin:'Economy',price:'₹14,200',status:'upcoming',miles:960,ac:'Airbus A350'},
+  {ref:'ATG-295847',num:'ATG 830',from:'Delhi',to:'Tokyo',dep:'16:30',arr:'01:30+1',date:'08 Mar 2025',cabin:'Business',price:'₹1,23,200',status:'completed',miles:5800,ac:'Airbus A380'},
+  {ref:'ATG-183620',num:'ATG 050',from:'Mumbai',to:'Maldives',dep:'12:00',arr:'13:30',date:'14 Feb 2025',cabin:'Economy',price:'₹8,900',status:'completed',miles:420,ac:'Airbus A350'},
+];
+
+function openMyBookings(){
+  document.getElementById('mbPanel').classList.add('open');
+  document.getElementById('mbOverlay').classList.add('show');
+  renderMbTab('upcoming');
+}
+function closeMyBookings(){
+  document.getElementById('mbPanel').classList.remove('open');
+  document.getElementById('mbOverlay').classList.remove('show');
+}
+function switchMbTab(el,tab){
+  document.querySelectorAll('.mb-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');renderMbTab(tab);
+}
+function renderMbTab(tab){
+  const body=document.getElementById('mbBody');
+  const list=myBookings.filter(b=>b.status===tab);
+  if(!list.length){
+    body.innerHTML=`<div class="mb-empty"><div class="mb-empty-icon">✈️</div><div style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--ink)">No ${tab} bookings</div><div style="font-size:.78rem">Your ${tab} flights will appear here</div>${tab==='upcoming'?'<a href="#search" class="btn-gold" style="margin-top:16px;font-size:.7rem;padding:12px 28px;" onclick="closeMyBookings()">Book a Flight</a>':''}</div>`;
+    return;
+  }
+  const totalMiles=list.reduce((a,b)=>a+b.miles,0);
+  body.innerHTML=`<div class="mb-miles" style="margin-bottom:18px"><span class="mb-miles-val">${totalMiles.toLocaleString('en-IN')}</span><span class="mb-miles-lbl">${tab==='upcoming'?'Miles you will earn':'Miles earned'}</span></div>`+
+  list.map(b=>`<div class="mb-booking-card">
+    <div class="mb-card-top">
+      <div class="mb-route">${b.from} → ${b.to}</div>
+      <span class="mb-status ${b.status}">${b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span>
+    </div>
+    <div class="mb-detail-row">
+      <div class="mb-detail"><strong>${b.num}</strong></div>
+      <div class="mb-detail"><strong>${b.date}</strong></div>
+    </div>
+    <div class="mb-detail-row">
+      <div class="mb-detail">Departs <strong>${b.dep}</strong></div>
+      <div class="mb-detail">Arrives <strong>${b.arr}</strong></div>
+    </div>
+    <div class="mb-detail-row">
+      <div class="mb-detail">Cabin: <strong>${b.cabin}</strong></div>
+      <div class="mb-detail">Aircraft: <strong>${b.ac}</strong></div>
+    </div>
+    <div class="mb-detail-row">
+      <div class="mb-detail">Total: <strong style="color:var(--gold);font-family:'Playfair Display',serif;font-size:1rem">${b.price}</strong></div>
+      <div class="mb-detail">Miles: <strong style="color:var(--gold)">+${b.miles.toLocaleString()}</strong></div>
+    </div>
+    <div class="mb-ref">${b.ref}</div>
+    <div class="mb-actions">
+      ${b.status==='upcoming'?`<button class="mb-act-btn primary" onclick="doCheckInFromBooking('${b.ref}')">Check In</button><button class="mb-act-btn secondary" onclick="alert('Manage booking ${b.ref}')">Manage</button><button class="mb-act-btn secondary" onclick="cancelBooking('${b.ref}')">Cancel</button>`:`<button class="mb-act-btn primary" onclick="alert('Download boarding pass')">Boarding Pass</button><button class="mb-act-btn secondary">Rebook</button>`}
+    </div>
+  </div>`).join('');
+}
+function doCheckInFromBooking(ref){closeMyBookings();document.getElementById('ciRef').value=ref;document.getElementById('checkin').scrollIntoView({behavior:'smooth'});}
+function cancelBooking(ref){
+  if(confirm('Cancel booking '+ref+'?\nRefund will be processed within 5-7 business days.')){
+    myBookings=myBookings.map(b=>b.ref===ref?{...b,status:'cancelled'}:b);
+    renderMbTab('upcoming');
+  }
+}
+
+/* AI PLANNER */
+const AI_R=[
+  {t:'beach',r:'🏖️ For a beach escape, I recommend <strong>Mumbai → Maldives</strong> (ATG 050, 1h 30m, ₹8,900). Crystal waters and white sands await! Best time: Nov–Apr. Would you like Economy or a Premium upgrade?'},
+  {t:'city',r:'🏙️ City break picks: <strong>Delhi → Tokyo</strong> (ATG 830, 9h, ₹44,000) for cutting-edge culture, or <strong>Mumbai → London</strong> (ATG 505, 9h 45m, ₹52,000) for classic European vibes. Which calls to you?'},
+  {t:'adventure',r:'🏔️ Adventure routes: <strong>Bengaluru → Sydney</strong> (ATG 910, 13h 30m, ₹88,000) — surfing, hiking, reef diving. Or <strong>Delhi → Johannesburg</strong> (ATG 111, 10h 15m) for a safari. Both epic choices!'},
+  {t:'food',r:'🍜 Food paradise routes: <strong>Bengaluru → Singapore</strong> (ATG 312, 4h 15m, ₹14,200) — Michelin stars and hawker centres. Or <strong>Mumbai → Bangkok</strong> (ATG 445, 4h, ₹12,800) for the world\'s best street food!'},
+  {t:'business',r:'💼 For business travel: <strong>Delhi → London</strong> or <strong>Mumbai → Frankfurt</strong> (ATG 450). Business Class lie-flat seats from ₹1,28,800 — arrive refreshed and ready. Lounge access included!'},
+  {t:'honeymoon',r:'❤️ How romantic! <strong>Mumbai → Maldives</strong> (ATG 050, 1h 30m) — private overwater bungalows. Or <strong>Delhi → Paris</strong> for the ultimate city of love. First Class from ₹2,61,000 for two. Congratulations!'},
+  {t:'budget',r:'💰 Best budget routes: <strong>BOM → Maldives ₹8,900</strong> · <strong>BLR → Singapore ₹14,200</strong> · <strong>BOM → Bangkok ₹12,800</strong> · <strong>MAA → KUL ₹9,800</strong>. All direct, all Economy. Which suits your dates?'},
+  {t:'default',r:'✈️ Great idea! Based on current deals, I recommend <strong>Bengaluru → Singapore</strong> at ₹14,200 (best value) or <strong>Mumbai → Maldives</strong> at just ₹8,900. What\'s your budget and travel date?'},
+];
+let selChip='';
+function aiChip(el,text){document.querySelectorAll('.ai-chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');selChip=text;document.getElementById('aiInput').value=text;}
+function sendAI(){
+  const inp=document.getElementById('aiInput'),val=inp.value.trim()||selChip;
+  if(!val)return;
+  const chat=document.getElementById('aiChat');
+  chat.innerHTML+=`<div class="ai-msg"><div class="ai-role user">You</div><div class="ai-text">${val}</div></div>`;
+  chat.innerHTML+=`<div class="ai-msg" id="aiTyping"><div class="ai-role ai">Atigoo AI</div><div class="ai-dots"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div></div>`;
+  chat.scrollTop=chat.scrollHeight;inp.value='';selChip='';
+  const low=val.toLowerCase();
+  const resp=AI_R.find(r=>r.t!=='default'&&low.includes(r.t))||AI_R.find(r=>r.t==='default');
+  setTimeout(()=>{document.getElementById('aiTyping').innerHTML=`<div class="ai-role ai">Atigoo AI</div><div class="ai-text">${resp.r}</div>`;chat.scrollTop=chat.scrollHeight;},1400);
+}
+
+/* PRICE TRACKER */
+const PD=[
+  {route:'DEL → DXB',sub:'Delhi to Dubai',bars:[{l:'Mon',v:78,p:'₹18,500'},{l:'Tue',v:62,p:'₹14,800'},{l:'Wed',v:85,p:'₹20,200'},{l:'Thu',v:70,p:'₹16,800'},{l:'Fri',v:95,p:'₹22,600'}],cur:'₹18,500',trend:'up',tl:'▲ +8%'},
+  {route:'BLR → SIN',sub:'Bengaluru to Singapore',bars:[{l:'Mon',v:55,p:'₹14,200'},{l:'Tue',v:48,p:'₹12,400'},{l:'Wed',v:60,p:'₹15,500'},{l:'Thu',v:44,p:'₹11,400'},{l:'Fri',v:52,p:'₹13,500'}],cur:'₹14,200',trend:'dn',tl:'▼ -12%'},
+  {route:'BOM → LHR',sub:'Mumbai to London',bars:[{l:'Mon',v:82,p:'₹52,000'},{l:'Tue',v:75,p:'₹47,500'},{l:'Wed',v:88,p:'₹55,700'},{l:'Thu',v:70,p:'₹44,300'},{l:'Fri',v:80,p:'₹50,600'}],cur:'₹52,000',trend:'st',tl:'→ Stable'},
+];
+const pg=document.getElementById('priceGrid');
+PD.forEach(pd=>{
+  const aid='pa_'+Math.random().toString(36).slice(2,7);
+  pg.innerHTML+=`<div class="pc reveal">
+    <div class="pc-top"><div><div class="pc-route">${pd.route}</div><div class="pc-sub">${pd.sub}</div></div><span class="pc-trend ${pd.trend}">${pd.tl}</span></div>
+    <div>${pd.bars.map(b=>`<div class="pb-row"><span class="pb-lbl">${b.l}</span><div class="pb-track"><div class="pb-fill" style="width:${b.v}%"></div></div><span class="pb-val">${b.p}</span></div>`).join('')}</div>
+    <div class="pc-bot"><div class="pc-price">${pd.cur}</div><button class="pc-alert-btn" id="${aid}" onclick="setAlert(this,'${pd.route}')">🔔 Alert Me</button></div>
+  </div>`;
+});
+function setAlert(btn,route){btn.classList.toggle('set');btn.textContent=btn.classList.contains('set')?'✓ Alert Set':'🔔 Alert Me';if(btn.classList.contains('set'))setTimeout(()=>alert(`Price alert set for ${route}!\nWe'll notify you when prices drop.`),200);}
+
+/* FLIGHT STATUS TRACKER */
+const TRACK_DATA={
+  'ATG 201':{prog:62,status:'En Route',dep:'08:15',arr:'11:45',from:'Delhi (DEL)',to:'Dubai (DXB)',alt:'35,000 ft',speed:'905 km/h',eta:'11:32',gate:'B14',phase:'In Flight'},
+  'ATG 201':{prog:62,status:'En Route',dep:'08:15',arr:'11:45',from:'Delhi (DEL)',to:'Dubai (DXB)',alt:'35,000 ft',speed:'905 km/h',eta:'11:32',gate:'B14',phase:'In Flight'},
+  'ATG 505':{prog:35,status:'Delayed',dep:'13:15',arr:'19:00',from:'Mumbai (BOM)',to:'London (LHR)',alt:'32,000 ft',speed:'880 km/h',eta:'19:42',gate:'C22',phase:'In Flight'},
+  'ATG 312':{prog:88,status:'Landing Soon',dep:'09:45',arr:'14:00',from:'Bengaluru (BLR)',to:'Singapore (SIN)',alt:'12,000 ft',speed:'420 km/h',eta:'14:05',gate:'A08',phase:'Descending'},
+  'ATG 830':{prog:15,status:'On Time',dep:'16:30',arr:'01:30+1',from:'Delhi (DEL)',to:'Tokyo (NRT)',alt:'38,000 ft',speed:'912 km/h',eta:'01:28',gate:'D05',phase:'Climbing'},
+  'ATG 910':{prog:50,status:'On Time',dep:'17:45',arr:'07:15+1',from:'Bengaluru (BLR)',to:'Sydney (SYD)',alt:'36,000 ft',speed:'907 km/h',eta:'07:10',gate:'E12',phase:'Cruising'},
+};
+function trackFlight(){
+  const inp=document.getElementById('trackInput').value.trim().toUpperCase();
+  const r=document.getElementById('trackerResult');
+  const data=TRACK_DATA[inp]||TRACK_DATA['ATG '+inp.replace('ATG','').trim()];
+  if(!data){
+    r.style.display='block';r.innerHTML=`<div style="background:var(--white);border:1px solid var(--border);padding:24px;text-align:center;font-size:.82rem;color:var(--muted)">Flight "${inp}" not found. Try: ATG 201, ATG 505, ATG 312, ATG 830, ATG 910</div>`;return;
+  }
+  const phases=['Check-in','Boarding','Departed','In Flight','Arrived'];
+  const phaseIdx=['Boarding','Departed','Climbing','Cruising','In Flight','Descending'].includes(data.phase)?3:data.prog>90?4:1;
+  r.style.display='block';
+  r.innerHTML=`<div class="track-card">
+    <div class="track-flight-name">${inp}</div>
+    <div class="track-route">${data.from} → ${data.to} · Status: <strong style="color:var(--${data.status==='Delayed'?'rust2':'sage'})">${data.status}</strong></div>
+    <div class="track-progress">
+      <div style="font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Flight Progress — ${data.prog}%</div>
+      <div class="track-line"><div class="track-fill" id="tFill" style="width:0%"></div><div class="track-plane" id="tPlane" style="left:0%">✈️</div></div>
+      <div class="track-dots">
+        ${phases.map((p,i)=>`<div class="track-dot-wrap"><div class="track-dot ${i<phaseIdx?'done':i===phaseIdx?'active':''}"></div><div class="track-dot-lbl">${p}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="track-stats">
+      <div class="ts-cell"><span class="ts-val">${data.alt}</span><span class="ts-lbl">Altitude</span></div>
+      <div class="ts-cell"><span class="ts-val">${data.speed}</span><span class="ts-lbl">Speed</span></div>
+      <div class="ts-cell"><span class="ts-val">${data.eta}</span><span class="ts-lbl">ETA</span></div>
+      <div class="ts-cell"><span class="ts-val">Gate ${data.gate}</span><span class="ts-lbl">Arrival Gate</span></div>
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    const f=document.getElementById('tFill'),p=document.getElementById('tPlane');
+    if(f){f.style.width=data.prog+'%';}
+    if(p){p.style.left=data.prog+'%';}
+  },100);
+}
+
+/* SEAT MAP */
+const SCFG={
+  eco:{rows:26,cols:['A','B','C','','D','E','F'],taken:[{r:1,c:'A'},{r:1,c:'B'},{r:2,c:'D'},{r:3,c:'F'},{r:4,c:'C'},{r:5,c:'A'},{r:5,c:'E'},{r:7,c:'B'},{r:8,c:'D'},{r:10,c:'A'},{r:12,c:'C'},{r:14,c:'F'},{r:16,c:'B'},{r:18,c:'E'},{r:20,c:'D'}],prem:[1,2,3,4]},
+  bus:{rows:8,cols:['A','B','','D','E'],taken:[{r:1,c:'A'},{r:2,c:'D'},{r:4,c:'B'},{r:6,c:'E'}],prem:[1,2,3]},
+  fst:{rows:5,cols:['A','','D'],taken:[{r:1,c:'A'},{r:3,c:'D'}],prem:[1,2,3,4,5]},
+};
+function buildSeats(cls){
+  const cfg=SCFG[cls],wrap=document.getElementById('seatRows');wrap.innerHTML='';
+  for(let r=1;r<=cfg.rows;r++){
+    const row=document.createElement('div');row.className='seat-row';
+    const rn=document.createElement('div');rn.className='row-num';rn.textContent=r;row.appendChild(rn);
+    const isPrem=cfg.prem.includes(r);
+    cfg.cols.forEach(c=>{
+      if(!c){const a=document.createElement('div');a.className='aisle-gap';row.appendChild(a);return;}
+      const isTk=cfg.taken.some(t=>t.r===r&&t.c===c);
+      const s=document.createElement('div');
+      s.className='seat '+(isTk?'taken':isPrem?'premium':'avail');
+      s.textContent=isTk?'✕':c;
+      if(!isTk){s.onclick=()=>{
+        document.querySelectorAll('.seat.selected').forEach(ss=>ss.classList.remove('selected'));
+        s.classList.add('selected');
+        const si=document.getElementById('seatSelInfo');si.style.display='block';
+        document.getElementById('seatSelName').textContent=`Row ${r}, Seat ${c}`;
+        document.getElementById('seatSelExtra').textContent=isPrem?'✦ Premium — Extra Legroom · Priority Boarding':'Standard Seat';
+      };}
+      row.appendChild(s);
+    });
+    wrap.appendChild(row);
+  }
+}
+function switchSeat(el,cls){document.querySelectorAll('.sc-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.getElementById('seatSelInfo').style.display='none';buildSeats(cls);}
+buildSeats('eco');
+
+/* WEATHER */
+const WD=[
+  {city:'Dubai',code:'DXB',ico:'☀️',temp:'38°C',cond:'Sunny',hum:'45%',wind:'12 km/h',uv:'High'},
+  {city:'London',code:'LHR',ico:'🌧️',temp:'14°C',cond:'Rainy',hum:'82%',wind:'28 km/h',uv:'Low'},
+  {city:'Singapore',code:'SIN',ico:'⛅',temp:'31°C',cond:'Partly Cloudy',hum:'78%',wind:'18 km/h',uv:'Very High'},
+  {city:'Tokyo',code:'NRT',ico:'🌸',temp:'22°C',cond:'Pleasant',hum:'60%',wind:'10 km/h',uv:'Medium'},
+  {city:'Paris',code:'CDG',ico:'🌦️',temp:'17°C',cond:'Showers',hum:'74%',wind:'15 km/h',uv:'Low'},
+  {city:'Bangkok',code:'BKK',ico:'🌩️',temp:'34°C',cond:'Thunderstorms',hum:'88%',wind:'8 km/h',uv:'High'},
+  {city:'New York',code:'JFK',ico:'🌤️',temp:'19°C',cond:'Partly Sunny',hum:'55%',wind:'22 km/h',uv:'Medium'},
+  {city:'Sydney',code:'SYD',ico:'🌊',temp:'24°C',cond:'Breezy',hum:'65%',wind:'35 km/h',uv:'High'},
+];
+const wg=document.getElementById('weatherGrid');
+WD.forEach(w=>{
+  wg.innerHTML+=`<div class="w-card reveal"><div class="w-city">${w.city}</div><div class="w-code">${w.code}</div><div class="w-ico">${w.ico}</div><div class="w-temp">${w.temp}</div><div class="w-cond">${w.cond}</div><div class="w-dets"><div><span class="wd-val">${w.hum}</span><span class="wd-lbl">Humidity</span></div><div><span class="wd-val">${w.wind}</span><span class="wd-lbl">Wind</span></div><div><span class="wd-val">${w.uv}</span><span class="wd-lbl">UV</span></div></div></div>`;
+});
+
+/* CHECK-IN */
+function doCheckIn(){
+  const ref=document.getElementById('ciRef').value.trim();
+  const ln=document.getElementById('ciLn').value.trim();
+  if(!ref||!ln){alert('Please enter your booking reference and last name.');return;}
+  const booking=myBookings.find(b=>b.ref.toLowerCase()===ref.toLowerCase()||b.ref.toLowerCase().includes(ref.toLowerCase().replace('atg-','')));
+  if(booking&&booking.status==='upcoming'){
+    alert(`✅ Check-in Successful!\n\nFlight: ${booking.num}\n${booking.from} → ${booking.to}\nDeparture: ${booking.dep} on ${booking.date}\nCabin: ${booking.cabin}\n\nYour boarding pass has been sent to your registered email.\nGate information will be available 3 hours before departure.`);
+  }else if(booking&&booking.status==='completed'){
+    alert('This flight has already departed.');
+  }else{
+    alert('Booking not found. Please check your reference number.\n\nTry: ATG-482931 or ATG-371024');
+  }
+}
+
+/* ROUTES */
+const RD=[
+  {flag:'🏙️',from:'Delhi',fc:'DEL',to:'Dubai',tc:'DXB',price:'₹18,500',dur:'3h 30m',direct:true,badge:'Most Popular',num:'ATG201'},
+  {flag:'🎡',from:'Mumbai',fc:'BOM',to:'London',tc:'LHR',price:'₹52,000',dur:'9h 45m',direct:true,badge:'Business Pick',num:'ATG505'},
+  {flag:'🦁',from:'Bengaluru',fc:'BLR',to:'Singapore',tc:'SIN',price:'₹14,200',dur:'4h 15m',direct:true,badge:'Best Value',num:'ATG312'},
+  {flag:'🗽',from:'Delhi',fc:'DEL',to:'New York',tc:'JFK',price:'₹78,000',dur:'14h 30m',direct:false,badge:'Long Haul',num:'ATG101'},
+  {flag:'🏯',from:'Mumbai',fc:'BOM',to:'Bangkok',tc:'BKK',price:'₹12,800',dur:'4h 00m',direct:true,badge:'Holiday',num:'ATG445'},
+  {flag:'🗼',from:'Hyderabad',fc:'HYD',to:'Paris',tc:'CDG',price:'₹58,500',dur:'10h 20m',direct:false,badge:'Premium',num:'ATG620'},
+  {flag:'🌸',from:'Delhi',fc:'DEL',to:'Tokyo',tc:'NRT',price:'₹44,000',dur:'9h 00m',direct:true,badge:'Trending',num:'ATG830'},
+  {flag:'🦘',from:'Bengaluru',fc:'BLR',to:'Sydney',tc:'SYD',price:'₹88,000',dur:'13h 30m',direct:true,badge:'Long Haul',num:'ATG910'},
+  {flag:'🌴',from:'Mumbai',fc:'BOM',to:'Maldives',tc:'MLE',price:'₹8,900',dur:'1h 30m',direct:true,badge:'Getaway',num:'ATG050'},
+  {flag:'🍜',from:'Chennai',fc:'MAA',to:'Bangkok',tc:'BKK',price:'₹11,200',dur:'3h 45m',direct:true,badge:'Value',num:'ATG320'},
+  {flag:'🌆',from:'Kolkata',fc:'CCU',to:'Hong Kong',tc:'HKG',price:'₹22,000',dur:'4h 50m',direct:true,badge:'City Break',num:'ATG720'},
+  {flag:'🎸',from:'Delhi',fc:'DEL',to:'Los Angeles',tc:'LAX',price:'₹92,000',dur:'17h 00m',direct:false,badge:'Ultra Long',num:'ATG180'},
+];
+const rg=document.getElementById('routesGrid');
+RD.forEach((rd,i)=>{
+  rg.innerHTML+=`<div class="r-card reveal r${i%4}" onclick="openBooking('${rd.num}','${rd.from}','${rd.to}','${rd.price}','—','—','A380')">
+    <span class="r-flag">${rd.flag}</span>
+    <div class="r-cities"><div><div class="r-city">${rd.from}</div><div class="r-code">${rd.fc}</div></div><div class="r-arr">✈</div><div><div class="r-city">${rd.to}</div><div class="r-code">${rd.tc}</div></div></div>
+    <div class="r-price">${rd.price}</div>
+    <div class="r-meta"><span>${rd.dur}</span><span>${rd.direct?'Direct':'1 Stop'}</span></div>
+    <span class="r-badge">${rd.badge}</span>
+  </div>`;
+});
+
+/* FLIGHTS TABLE */
+const ft=document.getElementById('flightsTable');
+FLIGHTS.forEach(f=>{
+  ft.innerHTML+=`<div class="fl-row" onclick="openBooking('${f.num}','${f.from}','${f.to}','${f.price}','${f.dep}','${f.arr}','${f.ac}')">
+    <div><div class="fn">${f.num}</div><div class="fa_">${f.ac}</div></div>
+    <div><div class="fr_">${f.from}</div><div class="fd_">→ ${f.to}</div></div>
+    <div><div class="fr_">${f.ac}</div><div class="fd_">${f.dur}</div></div>
+    <div><div class="fr_">${f.dep}</div><div class="fd_">Departs</div></div>
+    <div><div class="fr_">${f.arr}</div><div class="fd_">Arrives</div></div>
+    <div><span class="f-st ${f.st}">${f.stl}</span></div>
+    <div style="display:flex;flex-direction:column;gap:5px"><div class="f-price">${f.price}</div><button class="f-bk" onclick="event.stopPropagation();openBooking('${f.num}','${f.from}','${f.to}','${f.price}','${f.dep}','${f.arr}','${f.ac}')">Book →</button></div>
+  </div>`;
+});
+
+/* FLEET */
+const FLEET=[
+  {ico:'✈️',name:'Airbus A380',model:'Double-Deck Superjumbo',specs:[['Passengers','555'],['Range','15,200 km'],['Speed','903 km/h'],['Engines','4 × Rolls-Royce Trent 970'],['Efficiency','3.1 L/100 km/seat'],['In Fleet','16 aircraft']]},
+  {ico:'🛫',name:'Boeing 787-9',model:'Dreamliner',specs:[['Passengers','296'],['Range','14,140 km'],['Speed','903 km/h'],['Engines','2 × GE GEnx-1B'],['Efficiency','2.5 L/100 km/seat'],['In Fleet','18 aircraft']]},
+  {ico:'🛩️',name:'Airbus A350',model:'XWB Ultra Long-Range',specs:[['Passengers','369'],['Range','15,000 km'],['Speed','912 km/h'],['Engines','2 × Rolls-Royce Trent XWB'],['Efficiency','2.4 L/100 km/seat'],['In Fleet','14 aircraft']]},
+];
+const fg=document.getElementById('fleetGrid');
+FLEET.forEach((f,i)=>{fg.innerHTML+=`<div class="ac-card reveal r${i}"><span class="ac-ico">${f.ico}</span><div class="ac-name">${f.name}</div><div class="ac-model">${f.model}</div>${f.specs.map(([l,v])=>`<div class="ac-spec"><span class="ac-sl">${l}</span><span class="ac-sv">${v}</span></div>`).join('')}</div>`;});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* LOYALTY BAR */
+const lyObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)document.getElementById('lyFill').style.width='62%';});},{threshold:.3});
+lyObs.observe(document.getElementById('loyalty'));
+
+/* BOOKING */
+let bData={},bMult=1,bBase=0;
+function openBooking(num,from,to,price,dep,arr,ac){
+  bData={num,from,to,price,dep,arr,ac};bBase=parseInt(price.replace(/[^0-9]/g,''))||0;
+  document.getElementById('mSub').textContent=`Flight ${num} · ${dep} → ${arr}`;
+  document.getElementById('mSum').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div><div class="m-route">${from.split('(')[0].trim()} → ${to.split('(')[0].trim()}</div><div class="m-meta">${num} · ${ac} · ${dep} – ${arr}</div></div><div class="m-price">${price}</div></div>`;
+  document.querySelectorAll('.cp-btn').forEach((b,i)=>{b.classList.toggle('active',i===0);});
+  bMult=1;updTotal();document.getElementById('bookModal').classList.add('show');
+}
+function setCabin(el,m){document.querySelectorAll('.cp-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');bMult=m;updTotal();}
+function updTotal(){document.getElementById('mTot').textContent='₹'+(Math.round(bBase*bMult)).toLocaleString('en-IN');}
+function closeModal(){document.getElementById('bookModal').classList.remove('show');}
+function closeOv(e){if(e.target===document.getElementById('bookModal'))closeModal();}
+function confirmBooking(){
+  const fn=document.getElementById('mFn').value.trim(),ln=document.getElementById('mLn').value.trim(),em=document.getElementById('mEm').value.trim();
+  if(!fn||!ln||!em){alert('Please fill your name and email.');return;}
+  closeModal();
+  const ref='ATG-'+Math.floor(100000+Math.random()*900000);
+  const cab=document.querySelector('.cp-btn.active').textContent;
+  const total=parseInt(document.getElementById('mTot').textContent.replace(/[^0-9]/g,''));
+  const miles=Math.floor(total/15);
+  // Add to My Bookings
+  myBookings.unshift({
+    ref,num:bData.num,from:bData.from.split('(')[0].trim(),to:bData.to.split('(')[0].trim(),
+    dep:bData.dep,arr:bData.arr,date:new Date(Date.now()+7*86400000).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),
+    cabin:cab,price:document.getElementById('mTot').textContent,status:'upcoming',miles,ac:bData.ac,
+  });
+  document.getElementById('sucRef').textContent=ref;
+  document.getElementById('sucTxt').innerHTML=`<strong style="color:var(--ink)">${fn} ${ln}</strong> — ${cab} confirmed!<br><span style="color:var(--gold)">${bData.from} → ${bData.to}</span><br>Flight ${bData.num} · ${bData.dep} – ${bData.arr}<br><br>Confirmation sent to <strong style="color:var(--ink)">${em}</strong><br><span style="font-size:.75rem;color:var(--sage)">+${miles.toLocaleString()} Atigoo Miles earned!</span>`;
+  document.getElementById('sucModal').classList.add('show');
+}
+function closeSuc(){document.getElementById('sucModal').classList.remove('show');window.scrollTo({top:0,behavior:'smooth'});}
+</script>
+</body>
+</html>
